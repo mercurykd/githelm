@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import os from 'node:os';
-import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
   formatKeybinding,
@@ -167,16 +165,16 @@ describe('the keybindings.json location', () => {
         homedir: 'C:\\Users\\me',
         argv: ['code', '--user-data-dir', 'D:\\profile'],
       }),
-      path.join('D:\\profile', 'User', 'keybindings.json')
+      'D:\\profile\\User\\keybindings.json'
     );
     assert.equal(
       keybindingsFilePath({
         platform: 'linux',
         env: { VSCODE_PORTABLE: '/portable' },
-        homedir: os.homedir(),
+        homedir: '/home/me',
         argv: [],
       }),
-      path.join('/portable', 'user-data', 'User', 'keybindings.json')
+      '/portable/user-data/User/keybindings.json'
     );
   });
 });

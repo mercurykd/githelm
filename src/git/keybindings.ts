@@ -334,25 +334,26 @@ export function keybindingsFilePath(options: KeybindingsPathOptions = {}): strin
   const env = options.env ?? process.env;
   const homedir = options.homedir ?? os.homedir();
   const argv = options.argv ?? process.argv;
+  const join = platform === 'win32' ? path.win32.join : path.posix.join;
 
   const portable = env.VSCODE_PORTABLE;
   if (portable && portable.trim() !== '') {
-    return path.join(portable, 'user-data', 'User', 'keybindings.json');
+    return join(portable, 'user-data', 'User', 'keybindings.json');
   }
   const dirArg = userDataDirArg(argv);
   if (dirArg !== undefined) {
-    return path.join(dirArg, 'User', 'keybindings.json');
+    return join(dirArg, 'User', 'keybindings.json');
   }
   const folder = applicationFolder(options.appName);
   if (platform === 'darwin') {
-    return path.join(homedir, 'Library', 'Application Support', folder, 'User', 'keybindings.json');
+    return join(homedir, 'Library', 'Application Support', folder, 'User', 'keybindings.json');
   }
   if (platform === 'win32') {
-    const appData = env.APPDATA && env.APPDATA.trim() !== '' ? env.APPDATA : path.join(homedir, 'AppData', 'Roaming');
-    return path.join(appData, folder, 'User', 'keybindings.json');
+    const appData = env.APPDATA && env.APPDATA.trim() !== '' ? env.APPDATA : join(homedir, 'AppData', 'Roaming');
+    return join(appData, folder, 'User', 'keybindings.json');
   }
-  const xdg = env.XDG_CONFIG_HOME && env.XDG_CONFIG_HOME.trim() !== '' ? env.XDG_CONFIG_HOME : path.join(homedir, '.config');
-  return path.join(xdg, folder, 'User', 'keybindings.json');
+  const xdg = env.XDG_CONFIG_HOME && env.XDG_CONFIG_HOME.trim() !== '' ? env.XDG_CONFIG_HOME : join(homedir, '.config');
+  return join(xdg, folder, 'User', 'keybindings.json');
 }
 
 function userDataDirArg(argv: readonly string[]): string | undefined {
