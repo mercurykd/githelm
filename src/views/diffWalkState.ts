@@ -1,4 +1,5 @@
 import type * as vscode from 'vscode';
+import type { ChangeMode } from '../git/diffChanges';
 import type { WalkKind } from '../git/diffWalk';
 
 /**
@@ -14,6 +15,12 @@ export interface DiffEntry {
   title: string;
   left: vscode.Uri;
   right: vscode.Uri;
+  /**
+   * The status layer the opener built the pair for, when it is a status diff: the same
+   * pair of URIs can mean a staged deletion or an unstaged change, and the hunk buttons
+   * have to know which layer they are editing.
+   */
+  change?: ChangeMode;
 }
 
 /** A diff this extension opened, and the working-tree diff it may have been reached from. */

@@ -257,7 +257,7 @@ LFS 把大文件存放在自己的服务器上，提交里只放一个小的指�
 
 ## 按提交步进 diff
 
-VS Code 自带 diff 编辑器的工具栏里还有两个箭头，就在 **Previous Change** 和 **Next Change** 旁边：`←` 把 diff 后退一个提交，`→` 前进一个提交，键盘上用 `alt+[` / `alt+]`。
+VS Code 自带 diff 编辑器的工具栏里还有两个箭头，就在 **Previous Change** 和 **Next Change** 旁边：`←` 把 diff 后退一个提交，`→` 前进一个提交，键盘上用 `alt+[` / `alt+]`。旁边还有 `Open Original at Cursor`（在工作区文件中打开光标所在行，在旧版本一侧时先映射到工作区行号）、`Stage Selected Ranges`、`Revert Selected Ranges` 和 `Unstage Selected Ranges` —— 后三者直接调用同名的内置 git 命令；打开差异时，状态栏会显示这些动作及当前快捷键（包括 `keybindings.json` 中的覆盖）。
 
 提交的 diff 始终是它的第一个父提交与它自身，与提交界面和文件历史界面打开的是同一对，所以步进和打开落在同样的标签页上。走哪条历史取决于标签页显示的内容：
 
@@ -316,7 +316,7 @@ npm run typecheck    # tsc --noEmit
 npm test             # 构建扩展与测试树、校验清单、运行测试套件
 ```
 
-`npm test` 直接对真实的临时 git 仓库运行 **583 个测试**（578 通过，5 跳过）—— `git` 二进制从不被 mock。同一条命令还会运行 `npm run validate`：当某个按键或菜单项指向未知命令，或者缺少 `main`、图标、shim、`CHANGELOG.md`，或者某个 README 没有指向另外两份 README 的语言切换链接时，它会失败。
+`npm test` 直接对真实的临时 git 仓库运行 **616 个测试**（616 通过）—— `git` 二进制从不被 mock。同一条命令还会运行 `npm run validate`：当某个按键或菜单项指向未知命令，或者缺少 `main`、图标、shim、`CHANGELOG.md`，或者某个 README 没有指向另外两份 README 的语言切换链接时，它会失败。
 
 本 README 中的截图是 `media/demo/` 里状态界面与历史界面的演示图：它们是手动拍摄的快照，不由测试套件生成，因此布局变化后需要重新制作。
 

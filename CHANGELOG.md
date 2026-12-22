@@ -7,6 +7,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.0.11] — 2026-12-22
+
+### Added
+
+- The diff editor's toolbar now carries more actions beside the commit-walk arrows. `Open Original at Cursor` (`githelm.diff.open`, `$(file-code)`) opens the working-tree file in a normal editor at the line under the cursor; when the cursor is on an old revision side the line is mapped to the working tree through `git diff`. `Stage Selected Ranges` (`githelm.diff.accept`, `$(check)`), `Revert Selected Ranges` (`githelm.diff.reject`, `$(discard)`) and `Unstage Selected Ranges` (`githelm.diff.unstage`, `$(remove)`) delegate directly to the built-in git commands `git.stageSelectedRanges`, `git.revertSelectedRanges` and `git.unstageSelectedRanges`, so they act on the actual cursor selection with git's own diff calculation instead of staging a whole hunk. The buttons are gated on the `githelm.diffOpen`, `githelm.diffAccept`, `githelm.diffRevert` and `githelm.diffUnstage` context keys, recomputed with the active diff tab and side, and also appear in the diff's context menu; the palette stays hidden. Both the pairs this extension opens and the built-in git extension's working-tree pairs (whose original side uses the `~` ref) are recognised, so the buttons appear on an SCM diff too. While an unstaged or staged diff is active, status bar items name those actions with the **current** shortcuts — resolved from the built-in git defaults with the user's `keybindings.json` overrides/removals applied (JSONC, platform fields, chord formatting) — and follow edits to that file.
+
 ## [0.0.10] — 2026-11-28
 
 ### Added

@@ -58,6 +58,7 @@ import { StashDoc } from './views/stashDoc';
 import { CommitDoc } from './views/commitDoc';
 import { formatError } from './util/format';
 import { createDiffWalk } from './views/diffWalk';
+import { createDiffActions } from './views/diffActions';
 import { BlameGutter } from './views/blameGutter';
 import { HistoryDoc } from './views/historyDoc';
 import { filesOf } from './views/fileList';
@@ -979,6 +980,20 @@ export function activate(context: vscode.ExtensionContext): void {
     indexWatcher.onDidCreate(scheduleRefresh)
   );
 
+  // The buttons of the diff editor's toolbar: open the working-tree file at the cursor,
+  // and accept or reject the hunk under it. They read the active diff tab the same way
+  // the walk does and recompute their context keys whenever the tab, group or side changes.
+  const diffActions = createDiffActions({
+    notice: refuse,
+    notify,
+    warn,
+    refresh: () => {
+      schedulePanelRefresh();
+      scheduleRefresh();
+    },
+  });
+  context.subscriptions.push({ dispose: () => diffActions.dispose() });
+
   context.subscriptions.push(
     vscode.window.onDidChangeActiveTextEditor(() => {
       syncContext();
@@ -986,14 +1001,19 @@ export function activate(context: vscode.ExtensionContext): void {
       blameGutter.repaint();
       void updateStatusBar();
       void diffWalk.sync();
+      void diffActions.sync();
     }),
     // A diff is a tab, not always the active editor: switching to one by its tab, or
     // closed by us after a step, is only reported here.
     vscode.window.tabGroups.onDidChangeTabs(() => void diffWalk.sync()),
+    // The action buttons are gated on the same kind of global key, so they follow the tab
+    // and the active side the same way.
+    vscode.window.tabGroups.onDidChangeTabs(() => void diffActions.sync()),
     // The arrows are gated on a key of ours, which every group's title toolbar can see, so
     // it has to follow the group too: focusing another group makes its own tab the active
     // one without a tab event.
     vscode.window.tabGroups.onDidChangeTabGroups(() => void diffWalk.sync()),
+    vscode.window.tabGroups.onDidChangeTabGroups(() => void diffActions.sync()),
     vscode.window.onDidChangeVisibleTextEditors(() => {
       highlighter.applyVisible();
       blameGutter.repaint();
@@ -2846,6 +2866,12 @@ export function activate(context: vscode.ExtensionContext): void {
   // context keys' answer, so a press that arrives anyway says why instead of doing nothing.
   register('githelm.diff.walkPrev', () => diffWalk.run('older'));
   register('githelm.diff.walkNext', () => diffWalk.run('newer'));
+  // The rest of the diff editor's toolbar: open the file at the cursor and act on the
+  // hunk under it.
+  register('githelm.diff.open', () => diffActions.run('open'));
+  register('githelm.diff.accept', () => diffActions.run('accept'));
+  register('githelm.diff.reject', () => diffActions.run('reject'));
+  register('githelm.diff.unstage', () => diffActions.run('unstage'));
 
   // A blame is the one `githelm:` document a window reload restores: its text lives in
   // memory only, so it is rebuilt from the URI the tab was reopened with.
@@ -2868,6 +2894,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   syncContext();
   void diffWalk.sync();
+  void diffActions.sync();
   void updateStatusBar();
   output.appendLine('Git Helm ready.');
 }

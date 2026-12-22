@@ -321,12 +321,22 @@ export async function openFileDiffs(
     if (target.section === 'staged') {
       // A deleted file has no index side to read, so the empty right side is the point.
       const right = target.entry.xy.includes('D') ? file : revisionUri(repoPath, target.path, '');
-      return { title, left: revisionUri(repoPath, target.path, 'HEAD'), right };
+      return {
+        title,
+        left: revisionUri(repoPath, target.path, 'HEAD'),
+        right,
+        change: 'staged' as const,
+      };
     }
     if (target.section === 'conflict') {
       return { title, left: revisionUri(repoPath, target.path, ':1'), right: file };
     }
-    return { title, left: revisionUri(repoPath, target.path, ''), right: file };
+    return {
+      title,
+      left: revisionUri(repoPath, target.path, ''),
+      right: file,
+      change: 'unstaged' as const,
+    };
   });
   return openDiffEntries(entries);
 }

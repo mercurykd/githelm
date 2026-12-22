@@ -2,7 +2,7 @@
   "name": "githelm",
   "displayName": "Git Helm",
   "description": "Keyboard-driven git client for VS Code: status buffer, log graph, staging, diffs, stash, rebase and worktrees — GitSavvy-style, one screen per task.",
-  "version": "0.0.10",
+  "version": "0.0.11",
   "publisher": "mercurykd",
   "license": "MIT",
   "repository": {
@@ -299,6 +299,34 @@
         "enablement": "githelm.diffNext"
       },
       {
+        "command": "githelm.diff.open",
+        "title": "Open Original at Cursor",
+        "category": "Git Helm",
+        "icon": "$(file-code)",
+        "enablement": "githelm.diffOpen"
+      },
+      {
+        "command": "githelm.diff.accept",
+        "title": "Stage Selected Ranges",
+        "category": "Git Helm",
+        "icon": "$(check)",
+        "enablement": "githelm.diffAccept"
+      },
+      {
+        "command": "githelm.diff.reject",
+        "title": "Revert Selected Ranges",
+        "category": "Git Helm",
+        "icon": "$(discard)",
+        "enablement": "githelm.diffRevert"
+      },
+      {
+        "command": "githelm.diff.unstage",
+        "title": "Unstage Selected Ranges",
+        "category": "Git Helm",
+        "icon": "$(remove)",
+        "enablement": "githelm.diffUnstage"
+      },
+      {
         "command": "githelm.log.open",
         "title": "Git Helm: Commit History"
       },
@@ -386,6 +414,11 @@
     "menus": {
       "editor/title": [
         {
+          "command": "githelm.diff.open",
+          "when": "githelm.diffOpen",
+          "group": "navigation@0"
+        },
+        {
           "command": "githelm.diff.walkPrev",
           "when": "githelm.diffWalk",
           "group": "navigation@1"
@@ -394,6 +427,21 @@
           "command": "githelm.diff.walkNext",
           "when": "githelm.diffWalk",
           "group": "navigation@2"
+        },
+        {
+          "command": "githelm.diff.accept",
+          "when": "githelm.diffAccept",
+          "group": "navigation@3"
+        },
+        {
+          "command": "githelm.diff.reject",
+          "when": "githelm.diffRevert",
+          "group": "navigation@4"
+        },
+        {
+          "command": "githelm.diff.unstage",
+          "when": "githelm.diffUnstage",
+          "group": "navigation@5"
         }
       ],
       "commandPalette": [
@@ -472,9 +520,30 @@
         {
           "command": "githelm.diff.walkNext",
           "when": "false"
+        },
+        {
+          "command": "githelm.diff.open",
+          "when": "false"
+        },
+        {
+          "command": "githelm.diff.accept",
+          "when": "false"
+        },
+        {
+          "command": "githelm.diff.reject",
+          "when": "false"
+        },
+        {
+          "command": "githelm.diff.unstage",
+          "when": "false"
         }
       ],
       "editor/context": [
+        {
+          "command": "githelm.diff.open",
+          "when": "githelm.diffOpen",
+          "group": "navigation@0"
+        },
         {
           "command": "githelm.diff.walkPrev",
           "when": "githelm.diffWalk",
@@ -484,6 +553,21 @@
           "command": "githelm.diff.walkNext",
           "when": "githelm.diffWalk",
           "group": "navigation@2"
+        },
+        {
+          "command": "githelm.diff.accept",
+          "when": "githelm.diffAccept",
+          "group": "navigation@3"
+        },
+        {
+          "command": "githelm.diff.reject",
+          "when": "githelm.diffRevert",
+          "group": "navigation@4"
+        },
+        {
+          "command": "githelm.diff.unstage",
+          "when": "githelm.diffUnstage",
+          "group": "navigation@5"
         }
       ]
     },

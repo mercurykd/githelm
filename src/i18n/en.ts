@@ -187,6 +187,8 @@ export const en = {
   // The two arrows a diff carries: stepping it to the neighbouring commit.
   'diff.walk.noFurther': 'This diff is at the end of the history it walks.',
   'diff.walk.noFiles': 'Nothing changed in {ref}.',
+  'diff.open.missing': 'Git Helm: the file is not in the working tree: {path}',
+  'diff.hunk.readOnly': 'Git Helm: this diff is not a working-tree change — there is no hunk to stage or revert.',
   'submodules.title': '{repo} — submodules',
   'submodules.section': 'submodules',
   'submodules.empty': 'no submodules',
@@ -215,6 +217,7 @@ export const en = {
   'msg.unstagedCount': 'Unstaged: {count}',
   'msg.stagedHunk': 'Staged {count} lines ({what}).',
   'msg.unstagedHunk': 'Unstaged {count} lines ({what}).',
+  'msg.revertedHunk': 'Reverted {count} lines ({what}).',
   'msg.whatBlock': 'change',
   'msg.whatHunk': 'hunk',
   'msg.whatLines': 'lines',

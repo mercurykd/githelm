@@ -15,6 +15,14 @@ function applyArgs(reverse: boolean): string[] {
   return args;
 }
 
+function worktreeApplyArgs(reverse: boolean): string[] {
+  const args = ['apply', '--whitespace=nowarn'];
+  if (reverse) {
+    args.push('--reverse');
+  }
+  return args;
+}
+
 /**
  * Applies a patch to the index only (the working tree is untouched).
  * Validates with `--check` first so a bad patch never half-applies.
@@ -28,6 +36,33 @@ export async function applyPatchToIndex(
     return;
   }
   const args = applyArgs(options.reverse ?? false);
+
+  const check = await git(repoPath, [...args, '--check', '-'], { input: patch });
+  if (check.code !== 0) {
+    throw new PatchApplyError(`git apply --check failed: ${check.stderr.trim()}`, check.stderr);
+  }
+
+  const applied = await git(repoPath, [...args, '-'], { input: patch });
+  if (applied.code !== 0) {
+    throw new PatchApplyError(`git apply failed: ${applied.stderr.trim()}`, applied.stderr);
+  }
+}
+
+/**
+ * Applies a patch to the working tree only (the index is untouched). Validates with
+ * `--check` first so a bad patch never half-applies. `reverse` is what reverting a hunk
+ * of the unstaged diff is: the patch describes index → working tree, so applying it in
+ * reverse puts just those lines back to the index version.
+ */
+export async function applyPatchToWorktree(
+  repoPath: string,
+  patch: string,
+  options: { reverse?: boolean } = {}
+): Promise<void> {
+  if (!patch.trim()) {
+    return;
+  }
+  const args = worktreeApplyArgs(options.reverse ?? false);
 
   const check = await git(repoPath, [...args, '--check', '-'], { input: patch });
   if (check.code !== 0) {

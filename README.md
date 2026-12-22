@@ -259,7 +259,7 @@ before it was read. The channel keeps the detail; the notification carries the m
 
 ## Stepping a diff through commits
 
-A diff in VS Code's own diff editor carries two more arrows in its toolbar, next to **Previous Change** and **Next Change**: `←` moves it one commit back, `→` one commit forward, and `alt+[` / `alt+]` do the same from the keyboard.
+A diff in VS Code's own diff editor carries two more arrows in its toolbar, next to **Previous Change** and **Next Change**: `←` moves it one commit back, `→` one commit forward, and `alt+[` / `alt+]` do the same from the keyboard. Beside them the toolbar offers `Open Original at Cursor` (opens the working-tree file at the cursor line, mapping it from a revision side when needed), `Stage Selected Ranges`, `Revert Selected Ranges` and `Unstage Selected Ranges` — the last three delegate to the built-in git commands of the same names. While a diff is active, the status bar shows those actions with their current shortcuts, including overrides from `keybindings.json`.
 
 The diff of a commit is always that commit's first parent against the commit — the pair the commit screen and the file log open — so a step and an open land on the same tabs. What the walk follows depends on what the tab shows:
 
@@ -318,7 +318,7 @@ npm run typecheck    # tsc --noEmit
 npm test             # build the extension and the test tree, validate the manifest, run the suite
 ```
 
-`npm test` runs **583 tests** (578 passing, 5 skipped) directly against real temporary git repositories — the `git` binary is never mocked. The same command also runs `npm run validate`, which fails when a keybinding or a menu entry points at an unknown command, or when `main`, the icon, the shims, `CHANGELOG.md` or one of the READMEs is missing, or a README lost the link to another language.
+`npm test` runs **616 tests** (616 passing) directly against real temporary git repositories — the `git` binary is never mocked. The same command also runs `npm run validate`, which fails when a keybinding or a menu entry points at an unknown command, or when `main`, the icon, the shims, `CHANGELOG.md` or one of the READMEs is missing, or a README lost the link to another language.
 
 The screenshots in this README are demos of the status and history screens, kept in `media/demo/`. They are snapshots, not captures produced by the test suite, so a layout change means making new ones by hand.
 
