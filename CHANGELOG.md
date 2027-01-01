@@ -7,6 +7,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.0.12] — 2027-01-01
+
+### Added
+
+- The file editor now shows the commit of the line under the cursor as a quiet inline note after the line — `sha · author · date · subject` in the secondary text colour. It is an inlay hint (`CurrentLineBlame`) backed by `git blame --line-porcelain -L n,n`, debounced on cursor movement, cached per document version and line, and cleared outside real workspace files. Hovering it shows the commit card in the style of the built-in git blame — theme icons, author, relative and locale date, the full commit message, file/insertion/deletion counts and action links (open in the history graph, copy the full hash, open the commit on GitHub/GitLab when the remote is known) — and Ctrl+click opens that commit in the history graph (`githelm.commit.graph`): the graph is anchored on the commit and its row is selected and scrolled into view (`LogModel.focusId`).
+
 ## [0.0.11] — 2026-12-22
 
 ### Added

@@ -440,6 +440,9 @@ export abstract class ScreenPanel implements vscode.Disposable {
   /** A filter input was submitted: `field` now holds `value`, empty clears it. */
   protected async onFilter(_field: string, _value: string): Promise<void> {}
 
+  /** The screen applied the one-shot row focus a model carried. */
+  protected onFocused(_id: string): void {}
+
   async show(repoPath: string): Promise<void> {
     try {
       await this.showPanel(repoPath);
@@ -663,6 +666,10 @@ export abstract class ScreenPanel implements vscode.Disposable {
     }
     if (message.type === 'filter') {
       await this.onFilter(message.field, message.value);
+      return;
+    }
+    if (message.type === 'focused') {
+      this.onFocused(message.id);
       return;
     }
     if (message.type === 'command' && OPENERS.has(message.command)) {
@@ -1162,6 +1169,8 @@ export class LogWebview extends ScreenPanel {
   private leftRight: boolean | undefined;
   /** How much history has been read so far: a scroll to the end raises it by a page. */
   private limit = LOG_PAGE;
+  /** A commit to select on the next model, set by a jump from the inline blame. */
+  private focusId: string | undefined;
 
   constructor(
     private readonly logDeps: LogWebviewDeps,
@@ -1213,6 +1222,27 @@ export class LogWebview extends ScreenPanel {
   }
 
   /**
+   * The graph of one commit, reached by ctrl+clicking the inline blame in the editor:
+   * the history is anchored on that commit (a branch filter holding its sha puts it at
+   * the top) and its row is selected and scrolled into view.
+   */
+  async showCommit(repoPath: string, sha: string): Promise<void> {
+    this.filter = { branch: sha };
+    this.all = false;
+    this.range = undefined;
+    this.leftRight = undefined;
+    this.limit = LOG_PAGE;
+    this.focusId = `commit:${sha}`;
+    await this.show(repoPath);
+  }
+
+  protected override onFocused(id: string): void {
+    if (this.focusId === id) {
+      this.focusId = undefined;
+    }
+  }
+
+  /**
    * The screen over a range instead of the branch history: `d` on the branches screen
    * hands its `log …` answer here, so both screens read one range on one screen. `x`
    * clears it, exactly as after `d` on a commit.
@@ -1257,6 +1287,7 @@ export class LogWebview extends ScreenPanel {
       leftRight: this.leftRight,
       limit: this.limit,
       ...(tagState?.names ? { pushedTags: tagState.names } : {}),
+      ...(this.focusId === undefined ? {} : { focusId: this.focusId }),
     });
   }
 

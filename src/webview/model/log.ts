@@ -29,6 +29,8 @@ export interface LogModelInput {
    * is marked.
    */
   pushedTags?: ReadonlySet<string>;
+  /** One-shot row to select after a jump from the editor's inline blame. */
+  focusId?: string;
 }
 
 /**
@@ -40,7 +42,7 @@ export interface LogModelInput {
  * second graph renderer that could drift from the first.
  */
 export function buildLogModel(input: LogModelInput): LogModel {
-  const { repoPath, parsed, all, filter, sort, range, leftRight, limit, pushedTags } = input;
+  const { repoPath, parsed, all, filter, sort, range, leftRight, limit, pushedTags, focusId } = input;
 
   const suffix = range ?? (all ? t('log.titleAll') : '');
   // The header names the screen the way every other screen does — the repository, an
@@ -89,6 +91,7 @@ export function buildLogModel(input: LogModelInput): LogModel {
     // `-n` capped the read: a full page means there may be another one behind it.
     more: parsed.commits.length >= limit,
     moreText: t('webview.moreLog'),
+    ...(focusId === undefined ? {} : { focusId }),
   };
 }
 

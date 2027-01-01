@@ -1010,8 +1010,16 @@ window.addEventListener('message', (event: MessageEvent<HostMessage>) => {
     model = message.model;
     // A page that just arrived has no request outstanding any more.
     moreAsked = false;
+    if (model.kind === 'log' && model.focusId !== undefined) {
+      selection = { ids: [model.focusId], anchor: model.focusId };
+    }
     selection = retain(selection, order());
     render();
+    if (model.kind === 'log' && model.focusId !== undefined) {
+      const row = document.getElementById(rowDomId(model.focusId));
+      row?.scrollIntoView({ block: 'center' });
+      post({ type: 'focused', id: model.focusId });
+    }
     return;
   }
   if (message.type === 'notice') {

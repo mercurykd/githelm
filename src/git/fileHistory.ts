@@ -312,6 +312,129 @@ async function blameMessages(repoPath: string, rows: readonly BlameLine[]): Prom
   return messages;
 }
 
+/** One line's commit, as the inline current-line annotation needs it. */
+export interface LineBlame {
+  /** Full sha, or empty for a line that is not committed yet. */
+  sha: string;
+  author: string;
+  authorEmail: string;
+  date: string;
+  /** Author timestamp in milliseconds, or 0 when not committed yet. */
+  authorTimestamp: number;
+  summary: string;
+  uncommitted: boolean;
+}
+
+function dateOfAuthorTime(time: number, tz: string): string {
+  if (!Number.isFinite(time) || time <= 0) {
+    return '';
+  }
+  const zone = /^([+-])(\d{2})(\d{2})$/.exec(tz);
+  const offset = zone === null ? 0 : (zone[1] === '-' ? -1 : 1) * (Number(zone[2]) * 60 + Number(zone[3]));
+  const date = new Date((time + offset * 60) * 1000);
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Reads the first commit record from `git blame --line-porcelain -L n,n`.
+ *
+ * Porcelain prints the author, the author timestamp and the subject as key/value lines
+ * before the tab-indented source line. A zero sha is git's way of saying the line is not
+ * committed yet: it has no author, date or subject to show.
+ */
+export function parseLinePorcelain(stdout: string): LineBlame | undefined {
+  let sha: string | undefined;
+  let author = '';
+  let authorEmail = '';
+  let authorTime = 0;
+  let authorTz = '';
+  let summary = '';
+  for (const raw of stdout.split(/\r?\n/)) {
+    const line = raw.replace(/\r$/, '');
+    if (sha === undefined) {
+      const header = /^([0-9a-f]{40}) \d+ \d+ \d+$/.exec(line);
+      if (header) {
+        sha = header[1];
+      }
+      continue;
+    }
+    if (line.startsWith('\t')) {
+      break;
+    }
+    if (line.startsWith('author ')) {
+      author = line.slice('author '.length);
+    } else if (line.startsWith('author-mail ')) {
+      authorEmail = line.slice('author-mail '.length).replace(/^<|>$/g, '');
+    } else if (line.startsWith('author-time ')) {
+      authorTime = Number(line.slice('author-time '.length));
+    } else if (line.startsWith('author-tz ')) {
+      authorTz = line.slice('author-tz '.length);
+    } else if (line.startsWith('summary ')) {
+      summary = line.slice('summary '.length);
+    }
+  }
+  if (sha === undefined) {
+    return undefined;
+  }
+  if (/^0+$/.test(sha)) {
+    return {
+      sha: '',
+      author: '',
+      authorEmail: '',
+      date: '',
+      authorTimestamp: 0,
+      summary: '',
+      uncommitted: true,
+    };
+  }
+  return {
+    sha,
+    author,
+    authorEmail,
+    date: dateOfAuthorTime(authorTime, authorTz),
+    authorTimestamp: Number.isFinite(authorTime) && authorTime > 0 ? authorTime * 1000 : 0,
+    summary,
+    uncommitted: false,
+  };
+}
+
+/** The subtle text appended to the cursor line: sha, author, date and subject. */
+export function formatLineBlame(line: LineBlame): string {
+  if (line.uncommitted) {
+    return '— · не в коммите';
+  }
+  const parts = [line.sha.slice(0, BLAME_WIDTHS.sha), line.author, line.date, line.summary].filter(
+    (part) => part.trim().length > 0
+  );
+  return parts.join(' · ');
+}
+
+/** Blames one line of a file in the working tree. */
+export async function fileLineBlame(
+  repoPath: string,
+  relativePath: string,
+  line: number
+): Promise<LineBlame | undefined> {
+  if (!Number.isFinite(line) || line < 1) {
+    return undefined;
+  }
+  const result = await git(repoPath, [
+    'blame',
+    '--line-porcelain',
+    '-L',
+    `${Math.trunc(line)},${Math.trunc(line)}`,
+    '--',
+    relativePath,
+  ]);
+  if (result.code !== 0) {
+    return undefined;
+  }
+  return parseLinePorcelain(result.stdout);
+}
+
 export async function fileBlame(repoPath: string, relativePath: string, maxLines = 3000): Promise<BlameView> {
   // The full sha, because a second command has to find the commit again to read its message;
   // the column still prints eight characters of it, so nothing a reader sees changes.

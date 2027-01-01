@@ -269,6 +269,8 @@ export interface LogModel {
   more: boolean;
   /** The line under the last row while `more` is set. */
   moreText: string;
+  /** Row to select after a jump from the editor's inline blame. */
+  focusId?: string;
 }
 
 /**
@@ -434,5 +436,7 @@ export type ClientMessage =
   | { type: 'more' }
   /** A filter input was submitted: `field` now holds `value` (empty clears it). */
   | { type: 'filter'; field: string; value: string }
+  /** The screen applied the one-shot focus request it was sent with a model. */
+  | { type: 'focused'; id: string }
   /** A screen opener; the host runs it only if it is on its allow-list. */
   | { type: 'command'; command: string };

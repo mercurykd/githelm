@@ -2,7 +2,7 @@
   "name": "githelm",
   "displayName": "Git Helm",
   "description": "Keyboard-driven git client for VS Code: status buffer, log graph, staging, diffs, stash, rebase and worktrees — GitSavvy-style, one screen per task.",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "publisher": "mercurykd",
   "license": "MIT",
   "repository": {
@@ -331,6 +331,14 @@
         "title": "Git Helm: Commit History"
       },
       {
+        "command": "githelm.commit.graph",
+        "title": "Git Helm: Open Commit in Graph"
+      },
+      {
+        "command": "githelm.commit.copyHash",
+        "title": "Git Helm: Copy Commit Hash"
+      },
+      {
         "command": "githelm.branches.open",
         "title": "Git Helm: Branches Screen"
       },
@@ -447,6 +455,14 @@
       "commandPalette": [
         {
           "command": "githelm.log.open",
+          "when": "false"
+        },
+        {
+          "command": "githelm.commit.graph",
+          "when": "false"
+        },
+        {
+          "command": "githelm.commit.copyHash",
           "when": "false"
         },
         {

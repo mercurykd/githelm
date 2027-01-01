@@ -60,6 +60,7 @@ import { formatError } from './util/format';
 import { createDiffWalk } from './views/diffWalk';
 import { createDiffActions } from './views/diffActions';
 import { BlameGutter } from './views/blameGutter';
+import { CurrentLineBlame } from './views/currentLineBlame';
 import { HistoryDoc } from './views/historyDoc';
 import { filesOf } from './views/fileList';
 import type { FileHistoryKind } from './views/historyDoc';
@@ -100,6 +101,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const highlighter = new Highlighter();
   const commitDoc = new CommitDoc(docs, highlighter);
   const blameGutter = new BlameGutter();
+  const currentLineBlame = new CurrentLineBlame();
   const historyDoc = new HistoryDoc(docs, highlighter, blameGutter);
   const stashDoc = new StashDoc(docs, highlighter);
   const compareDoc = new CompareDoc(docs, highlighter);
@@ -111,6 +113,7 @@ export function activate(context: vscode.ExtensionContext): void {
     editable,
     highlighter,
     blameGutter,
+    currentLineBlame,
     vscode.workspace.registerTextDocumentContentProvider(SCHEME, docs),
     vscode.workspace.registerFileSystemProvider(EDIT_SCHEME, editable, { isCaseSensitive: true })
   );
@@ -770,9 +773,9 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   const guarded =
-    (handler: () => Promise<void>, progress?: { spin: string; done?: string }) =>
-    async (): Promise<void> =>
-      runWithProgress(progress, handler);
+    (handler: (...args: unknown[]) => Promise<void>, progress?: { spin: string; done?: string }) =>
+    async (...args: unknown[]): Promise<void> =>
+      runWithProgress(progress, () => handler(...args));
 
   const viewOf = (uri: vscode.Uri | undefined): string => {
     if (!uri || uri.scheme !== SCHEME) {
@@ -999,9 +1002,15 @@ export function activate(context: vscode.ExtensionContext): void {
       syncContext();
       highlighter.applyVisible();
       blameGutter.repaint();
+      currentLineBlame.schedule();
       void updateStatusBar();
       void diffWalk.sync();
       void diffActions.sync();
+    }),
+    vscode.window.onDidChangeTextEditorSelection((event) => {
+      if (event.textEditor === vscode.window.activeTextEditor) {
+        currentLineBlame.schedule();
+      }
     }),
     // A diff is a tab, not always the active editor: switching to one by its tab, or
     // closed by us after a step, is only reported here.
@@ -1017,17 +1026,25 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.onDidChangeVisibleTextEditors(() => {
       highlighter.applyVisible();
       blameGutter.repaint();
+      currentLineBlame.schedule();
     }),
     vscode.workspace.onDidChangeTextDocument((event) => {
       const editor = vscode.window.visibleTextEditors.find((candidate) => candidate.document === event.document);
       if (editor) {
         highlighter.apply(editor);
       }
+      if (event.document === vscode.window.activeTextEditor?.document) {
+        currentLineBlame.schedule();
+      }
     }),
-    vscode.workspace.onDidSaveTextDocument(() => scheduleRefresh())
+    vscode.workspace.onDidSaveTextDocument(() => {
+      currentLineBlame.invalidate();
+      currentLineBlame.schedule();
+      scheduleRefresh();
+    })
   );
 
-  const register = (id: string, handler: () => Promise<void>): void => {
+  const register = (id: string, handler: (...args: unknown[]) => Promise<void>): void => {
     context.subscriptions.push(vscode.commands.registerCommand(id, guarded(handler, PROGRESS[id])));
   };
 
@@ -1377,6 +1394,25 @@ export function activate(context: vscode.ExtensionContext): void {
     }
     await logWebview.show(repo);
     await updateStatusBar();
+  });
+
+  // Ctrl+click on the inline current-line blame: open the history screen anchored on
+  // that commit and select its row.
+  register('githelm.commit.graph', async (...args: unknown[]) => {
+    const repoPath = typeof args[0] === 'string' ? args[0] : await resolveRepo();
+    const sha = typeof args[1] === 'string' ? args[1] : '';
+    if (!repoPath || !sha) {
+      return;
+    }
+    await logWebview.showCommit(repoPath, sha);
+    await updateStatusBar();
+  });
+
+  register('githelm.commit.copyHash', async (...args: unknown[]) => {
+    const sha = typeof args[0] === 'string' ? args[0] : '';
+    if (sha.length > 0) {
+      await vscode.env.clipboard.writeText(sha);
+    }
   });
 
   const runAmend = async (repo: string): Promise<void> => {
@@ -2895,6 +2931,7 @@ export function activate(context: vscode.ExtensionContext): void {
   syncContext();
   void diffWalk.sync();
   void diffActions.sync();
+  currentLineBlame.schedule();
   void updateStatusBar();
   output.appendLine('Git Helm ready.');
 }

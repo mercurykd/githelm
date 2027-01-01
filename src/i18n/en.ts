@@ -187,6 +187,13 @@ export const en = {
   // The two arrows a diff carries: stepping it to the neighbouring commit.
   'diff.walk.noFurther': 'This diff is at the end of the history it walks.',
   'diff.walk.noFiles': 'Nothing changed in {ref}.',
+  'blame.stat.files.one': '{count} file changed',
+  'blame.stat.files.other': '{count} files changed',
+  'blame.stat.insertions.one': '{count} insertion(+)',
+  'blame.stat.insertions.other': '{count} insertions(+)',
+  'blame.stat.deletions.one': '{count} deletion(-)',
+  'blame.stat.deletions.other': '{count} deletions(-)',
+  'blame.openOn': 'Open on {host}',
   'diff.open.missing': 'Git Helm: the file is not in the working tree: {path}',
   'diff.hunk.readOnly': 'Git Helm: this diff is not a working-tree change — there is no hunk to stage or revert.',
   'submodules.title': '{repo} — submodules',

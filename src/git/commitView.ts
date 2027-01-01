@@ -109,6 +109,85 @@ export async function readCommitMeta(
  * built-in diff editor will show when one of them is opened. A root commit is compared
  * with the empty tree, so every file it introduced is an addition.
  */
+/** How many files and lines a commit changed, for the blame hover card. */
+export interface CommitStat {
+  files: number;
+  insertions: number;
+  deletions: number;
+}
+
+/** The commit's change counts, read with `--numstat` so the numbers need no parsing of prose. */
+export async function readCommitStat(repoPath: string, sha: string): Promise<CommitStat | undefined> {
+  const result = await git(repoPath, ['show', '--numstat', '--format=', sha]);
+  if (result.code !== 0) {
+    return undefined;
+  }
+  let files = 0;
+  let insertions = 0;
+  let deletions = 0;
+  for (const line of result.stdout.split('\n')) {
+    const parts = line.split('\t');
+    if (parts.length < 3) {
+      continue;
+    }
+    files += 1;
+    if (parts[0] !== '-') {
+      insertions += Number(parts[0]) || 0;
+    }
+    if (parts[1] !== '-') {
+      deletions += Number(parts[1]) || 0;
+    }
+  }
+  return { files, insertions, deletions };
+}
+
+/**
+ * A compact relative age — `2 years ago` — followed by the locale date, the way the
+ * built-in git blame hover names when a commit was authored.
+ */
+export function relativeAge(
+  timestampMs: number,
+  now = Date.now(),
+  locale = 'en'
+): string {
+  if (!Number.isFinite(timestampMs) || timestampMs <= 0) {
+    return '';
+  }
+  const seconds = Math.round((timestampMs - now) / 1000);
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  const absolute = Math.abs(seconds);
+  if (absolute < 60) {
+    return format.format(seconds, 'second');
+  }
+  if (absolute < 3600) {
+    return format.format(Math.round(seconds / 60), 'minute');
+  }
+  if (absolute < 86400) {
+    return format.format(Math.round(seconds / 3600), 'hour');
+  }
+  if (absolute < 30 * 86400) {
+    return format.format(Math.round(seconds / 86400), 'day');
+  }
+  if (absolute < 365 * 86400) {
+    return format.format(Math.round(seconds / (30 * 86400)), 'month');
+  }
+  return format.format(Math.round(seconds / (365 * 86400)), 'year');
+}
+
+/** The same instant in the reader's locale: `November 20, 2024 at 3:55 PM`. */
+export function localeTimestamp(timestampMs: number, locale = 'en'): string {
+  if (!Number.isFinite(timestampMs) || timestampMs <= 0) {
+    return '';
+  }
+  return new Date(timestampMs).toLocaleString(locale, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+  });
+}
+
 export async function readCommitChanges(repoPath: string, sha: string): Promise<CommitChange[]> {
   const parent = await firstParent(repoPath, sha);
   const args = ['diff', '--no-color', '--name-status', '-M'];
