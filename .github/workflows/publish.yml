@@ -68,20 +68,24 @@ jobs:
           fi
 
           publish_ovsx() {
-            # Pinned to 1.5.0: 1.5.1 (released 2026-12-31) fails the publish step;
-            # move forward once that regression is fixed.
             if [ -n "${OVSX_PAT:-}" ]; then
-              npx --yes ovsx@1.5.0 publish githelm.vsix
-            else
-              # Without a token ovsx exchanges this workflow's OIDC token, which
-              # needs a trusted publisher registered for the repository on
-              # open-vsx.org.
-              env -u OVSX_PAT npx --yes ovsx@1.5.0 publish githelm.vsix --trusted-publishing
+              echo "Publishing to Open VSX with OVSX_PAT"
+              if npx --yes ovsx@1.5.0 publish githelm.vsix; then
+                return 0
+              fi
+              echo "::warning::Open VSX publish with OVSX_PAT failed; trying trusted publishing"
             fi
+            # Without a token ovsx exchanges this workflow's OIDC token, which
+            # needs a trusted publisher registered for the repository on
+            # open-vsx.org.
+            echo "Publishing to Open VSX with trusted publishing"
+            env -u OVSX_PAT npx --yes ovsx@1.5.0 publish githelm.vsix --trusted-publishing
           }
 
           if [ "$verified" = "true" ]; then
-            publish_ovsx
+            if ! publish_ovsx; then
+              echo "::warning::Open VSX publish failed; the release continues"
+            fi
           else
             echo "::warning::namespace $publisher is not verified on Open VSX yet, so the extension stays inactive until it is claimed"
             publish_ovsx || echo "::warning::Open VSX publish failed while the namespace is unverified; the release continues"
